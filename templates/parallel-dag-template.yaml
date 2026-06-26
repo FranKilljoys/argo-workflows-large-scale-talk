@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: parallel-dag-template
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  entrypoint: dag-main
+  templates:
+    - name: dag-main
+      dag:
+        tasks:
+          - name: task-a
+            template: process
+          - name: task-b
+            template: process
+          - name: task-c
+            dependencies: [task-a, task-b]
+            template: aggregate
+
+    - name: process
+      container:
+        image: alpine:3.18
+        command: [sh, -c]
+        args:
+          - 'echo "DAG processing $(hostname)"; sleep 1'
+
+    - name: aggregate
+      container:
+        image: alpine:3.18
+        command: [sh, -c]
+        args:
+          - 'echo "DAG aggregate: dependencies complete"'

@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: EventSource
+metadata:
+  name: sqs-event-source
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  sqs:
+    sqs-orders:
+      jsonBody: true
+      queue: sqs-orders
+      region: us-east-1
+      endpoint: <YOUR_SQS_ENDPOINT>  # use http://host.docker.internal:4566 for local LocalStack
+      accessKey:
+        name: aws-secret
+        key: accesskey
+      secretKey:
+        name: aws-secret
+        key: secretkey

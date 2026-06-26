@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: conditional-workflow-template
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  entrypoint: main
+  arguments:
+    parameters:
+      - name: action
+
+  templates:
+    - name: main
+      steps:
+        - - name: step-a
+            template: order-template
+            arguments:
+              parameters:
+                - name: message
+                  value: "Paso A ejecutado"
+        - - name: step-b
+            template: order-template
+            arguments:
+              parameters:
+                - name: message
+                  value: "Paso B ejecutado"
+            when: "{{workflow.parameters.action}} == 'runb'"
+        - - name: step-c
+            template: order-template
+            arguments:
+              parameters:
+                - name: message
+                  value: "Paso C ejecutado"
+            when: "{{workflow.parameters.action}} == 'runc'"
+
+    - name: order-template
+      inputs:
+        parameters:
+          - name: message
+      container:
+        image: alpine:3.18
+        command: [sh, -c]
+        args:
+          - 'echo "$MSG"'
+        env:
+          - name: MSG
+            value: "{{inputs.parameters.message}}"

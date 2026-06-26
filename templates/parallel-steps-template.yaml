@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: parallel-steps-template
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  entrypoint: main
+  templates:
+    - name: main
+      steps:
+        - - name: task-a
+            template: process
+            arguments:
+              parameters:
+                - name: task
+                  value: "A"
+          - name: task-b
+            template: process
+            arguments:
+              parameters:
+                - name: task
+                  value: "B"
+        - - name: task-c
+            template: aggregate
+            arguments:
+              parameters:
+                - name: results
+                  value: "results from A and B"
+
+    - name: process
+      inputs:
+        parameters:
+          - name: task
+      container:
+        image: alpine:3.18
+        command: [sh, -c]
+        args:
+          - 'echo "Processing task {{inputs.parameters.task}}"; sleep 1'
+
+    - name: aggregate
+      inputs:
+        parameters:
+          - name: results
+      container:
+        image: alpine:3.18
+        command: [sh, -c]
+        args:
+          - 'echo "Aggregate: {{inputs.parameters.results}}"'

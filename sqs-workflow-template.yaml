@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: sqs-workflow-template
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  entrypoint: main
+  arguments:
+    parameters:
+      - name: message
+      - name: id
+
+  templates:
+    - name: main
+      container:
+        image: alpine:3.18
+        command: [sh, -c]
+        args:
+          - 'echo Message: "$MSG" && echo ID: "$ID"'
+        env:
+          - name: MSG
+            value: "{{workflow.parameters.message}}"
+          - name: ID
+            value: "{{workflow.parameters.id}}"
